@@ -1,0 +1,279 @@
+/* AI-Agent & Mathematical Diagnostics Console Styles */
+
+.console-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.console-toggle-btn.active {
+  background: var(--accent-cyan);
+  color: #0b0e14;
+  border-color: var(--accent-cyan);
+}
+
+.console-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(11, 14, 20, 0.55);
+  color: inherit;
+}
+
+/* Bottom Developer Console Drawer */
+.math-console-drawer {
+  display: flex;
+  flex-direction: column;
+  height: 300px;
+  min-height: 160px;
+  max-height: 62vh;
+  background: var(--bg-panel);
+  border-top: 2px solid var(--accent-cyan);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.math-console-drawer[hidden] {
+  display: none;
+}
+
+.console-resize-handle {
+  height: 5px;
+  cursor: ns-resize;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.console-resize-handle:hover {
+  background: rgba(34, 211, 238, 0.35);
+}
+
+.console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 14px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+}
+
+.console-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.console-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.console-tab:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.console-tab.active {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: rgba(34, 211, 238, 0.45);
+  color: var(--accent-cyan);
+}
+
+.console-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.console-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 14px;
+  font-size: 12px;
+}
+
+.console-pane {
+  display: none;
+}
+
+.console-pane.active {
+  display: block;
+}
+
+/* Tab 1: Execution Trace */
+.trace-step {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-cyan);
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.trace-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.trace-step-title {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-cyan);
+  font-size: 11.5px;
+}
+
+.trace-step-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-green);
+}
+
+.trace-kv {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Tab 2: Math Breakdown */
+.math-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.math-cand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 10px;
+}
+
+.math-cand-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.math-cand-card.accepted {
+  border-left: 3px solid var(--accent-green);
+}
+
+.math-cand-card.rejected {
+  border-left: 3px solid var(--accent-red);
+  opacity: 0.85;
+}
+
+.math-cand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.status-pass {
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+.status-fail {
+  color: var(--accent-red);
+  font-weight: 700;
+}
+
+.math-eq-line {
+  color: var(--text-main);
+  margin: 4px 0;
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 4px;
+}
+
+.math-sub-line {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Tab 3: Pixel Probe */
+.probe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.probe-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 11px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.probe-box h3 {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.probe-val {
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+/* Tab 4: AI Agent Payload */
+.agent-payload-pre {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.approval-counters {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+  padding: 4px 6px;
+  background: var(--bg-input);
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+.toggle-pill.btn-delete-match {
+  color: #fda4af;
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.toggle-pill.btn-delete-match:hover {
+  background: rgba(244, 63, 94, 0.25);
+}

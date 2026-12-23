@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearFrame Studio — Hybrid Alpha-Shape Watermark Engine</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles/workspace.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>ClearFrame Studio</h1>
+        <span class="badge" id="imageDimsBadge">No Image</span>
+      </div>
+
+      <nav class="mode-switcher" aria-label="Diagnostic View Modes">
+        <button class="mode-btn active" data-mode="split">1. Split Before/After</button>
+        <button class="mode-btn" data-mode="mask">2. Mask Overlay (α_stack)</button>
+        <button class="mode-btn" data-mode="diff">3. 4× Diff Heatmap</button>
+        <button class="mode-btn" data-mode="loupe">4. Side-by-Side Loupe</button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="btn btn-accent console-toggle-btn" id="toggleConsoleBtn" title="Open AI-Agent & Mathematical Diagnostics Console">
+          Math &amp; Agent Console <span class="console-badge" id="consoleBadge">[0 Marks · 0ms]</span>
+        </button>
+        <button class="btn btn-secondary" id="loadSyntheticBtn">
+          Load 2K Cobblestone Test
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Studio -->
+    <main class="studio-grid">
+      <!-- Left Panel: Input, Profiles & Batch -->
+      <aside class="panel panel-left">
+        <section class="card">
+          <h2>Image Input</h2>
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept="image/*" multiple hidden />
+            <p class="drop-title">Drop image(s) here or <button type="button" class="link-btn" id="browseBtn">browse</button></p>
+            <p class="drop-sub">100% client-side PNG, JPG, WebP</p>
+          </div>
+          <div class="image-queue" id="imageQueue" hidden></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Alpha Mask Profile &amp; Region</h2>
+            <button type="button" class="btn btn-xs btn-ghost" id="importProfileBtn">+ Import JSON</button>
+            <input type="file" id="profileJsonInput" accept=".json,application/json" hidden />
+          </div>
+          <select id="profileSelect" class="select-input" aria-label="Alpha Mask Profile"></select>
+          <label class="hint" for="search-region-mode" style="display:block;margin-top:8px;margin-bottom:3px;">Search Region Containment</label>
+          <select id="search-region-mode" class="select-input" aria-label="Search Region">
+            <option value="corner-polygon" selected>Corner Polygon (Default 5-pt)</option>
+            <option value="quadrant-4">Quadrant IV (Bottom-Right)</option>
+            <option value="full-frame">Full Frame (Entire Image)</option>
+          </select>
+          <div class="row-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="rescanBtn" disabled>Re-Scan Image</button>
+          </div>
+          <p class="hint">Calibrated 1K (62×62) &amp; 2K (122×122) 4-point sparkle kernels with 2-Lock verification.</p>
+        </section>
+
+        <section class="card">
+          <h2>Batch &amp; Folder Export</h2>
+          <label class="toggle-row">
+            <input type="checkbox" id="autoApproveToggle" checked />
+            <span>Auto-Approve Batch</span>
+          </label>
+          <div class="export-stack">
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="inputFolderBtn">Input Folder</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="outputFolderBtn">Output Folder</button>
+              <input type="file" id="inputFolderFallback" webkitdirectory directory multiple hidden />
+            </div>
+            <div class="batch-status" id="outputFolderLabel">Output: Browser Downloads</div>
+            <div class="batch-status" id="batchStatus"></div>
+            <hr class="divider" />
+            <button type="button" class="btn btn-primary btn-sm" id="downloadPngBtn" disabled>Export Cleaned (PNG)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="downloadJpgBtn" disabled>Export Cleaned (JPG)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Telemetry</h2>
+          <div class="telemetry-grid">
+            <div class="metric">
+              <span class="metric-label">Active Profile</span>
+              <strong class="metric-val accent-cyan" id="telProfile">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Detections</span>
+              <strong class="metric-val" id="telDetections">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Changed Pixels (α &gt; 0.005)</span>
+              <strong class="metric-val accent-green" id="telPixelsChanged">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Mean Opacity (α̂)</span>
+              <strong class="metric-val" id="telMeanAlpha">—</strong>
+            </div>
+            <div class="metric">
+              <span class="metric-label">Timing</span>
+              <strong class="metric-val" id="telTiming">—</strong>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Workspace -->
+      <section class="workspace">
+        <div class="canvas-toolbar">
+          <div class="zoom-controls">
+            <button class="btn btn-xs btn-secondary" id="zoomOutBtn" title="Zoom Out">−</button>
+            <span class="zoom-readout" id="zoomReadout">100%</span>
+            <button class="btn btn-xs btn-secondary" id="zoomInBtn" title="Zoom In">+</button>
+            <button class="btn btn-xs btn-secondary" id="zoomFitBtn">Fit</button>
+            <button class="btn btn-xs btn-secondary" id="zoom100Btn">100%</button>
+            <button class="btn btn-xs btn-accent" id="focusDetBtn">Focus Detection</button>
+          </div>
+          <div class="canvas-legend">
+            <span class="legend-item"><i class="dot-cyan"></i> Priority Zone / Match</span>
+            <span class="legend-item"><i class="dot-green"></i> Active Alpha (α &gt; 0.005)</span>
+            <span class="legend-hint">Drag to pan · Scroll to zoom</span>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <canvas id="diagnosticCanvas"></canvas>
+          <div class="empty-state" id="emptyState">
+            <p>Drop an image or click <strong>Load 2K Cobblestone Test</strong> to begin.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Detection & Approval -->
+      <aside class="panel panel-right" id="approval-sidebar">
+        <section class="card card-sidebar-head">
+          <div class="card-header">
+            <h2>Detection &amp; Approval</h2>
+            <button type="button" class="btn btn-xs btn-accent" id="addManualBtn" disabled>+ Add Manual Mask</button>
+          </div>
+          <div class="approval-counters" id="approvalCounters">
+            <span>Total: <strong id="cntTotal">0</strong></span>
+            <span class="accent-green">Remove: <strong id="cntApproved">0</strong></span>
+            <span class="accent-cyan">Kept: <strong id="cntKept">0</strong></span>
+          </div>
+          <div class="btn-row" style="margin-top:6px;">
+            <button type="button" class="btn btn-xs btn-secondary" id="approveAllBtn">Approve All</button>
+            <button type="button" class="btn btn-xs btn-secondary" id="rejectAllBtn">Reject All</button>
+          </div>
+        </section>
+        <div class="detections-list" id="detectionsList"></div>
+      </aside>
+    </main>
+
+    <!-- AI-Agent & Mathematical Diagnostics Console Drawer -->
+    <section class="math-console-drawer" id="math-agent-console" hidden>
+      <div class="console-resize-handle" id="consoleResizeHandle" title="Drag to resize console"></div>
+      <div class="console-header">
+        <div class="console-tabs" role="tablist">
+          <button type="button" class="console-tab active" data-tab="trace">Execution Trace</button>
+          <button type="button" class="console-tab" data-tab="math">Math Breakdown</button>
+          <button type="button" class="console-tab" data-tab="probe">Pixel Probe</button>
+          <button type="button" class="console-tab" data-tab="agent">AI Agent Payload</button>
+        </div>
+        <div class="console-actions">
+          <button type="button" class="btn btn-xs btn-primary" id="copyAgentContextBtn">Copy AI Agent Context (Markdown)</button>
+          <button type="button" class="btn btn-xs btn-secondary" id="downloadTelemetryBtn">Download Telemetry JSON</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="clearConsoleBtn">Clear Log</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="closeConsoleBtn" title="Close Console">✕</button>
+        </div>
+      </div>
+      <div class="console-body">
+        <div class="console-pane active" id="paneTrace"></div>
+        <div class="console-pane" id="paneMath">
+          <div class="math-filter-bar">
+            <label class="toggle-row" style="margin:0;">
+              <input type="checkbox" id="showRejectedToggle" checked />
+              <span>Show Rejected Candidates (&lt; 0.45)</span>
+            </label>
+          </div>
+          <div class="math-cand-grid" id="mathCandGrid"></div>
+        </div>
+        <div class="console-pane" id="paneProbe">
+          <div class="det-empty">Hover or click any pixel on the main canvas to inspect live reverse-blending equations.</div>
+        </div>
+        <div class="console-pane" id="paneAgent">
+          <pre class="agent-payload-pre" id="agentPayloadPre"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="js/profiles.js"></script>
+  <script defer src="js/telemetry-console.js"></script>
+  <script defer src="js/masks.js"></script>
+  <script defer src="js/quadrant-scanner.js"></script>
+  <script defer src="js/verifier.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/zoom-canvas.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
